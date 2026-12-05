@@ -1,11 +1,28 @@
-# To get started with Dependabot version updates, you'll need to specify which
-# package ecosystems to update and where the package manifests are located.
-# Please see the documentation for all configuration options:
-# https://docs.github.com/code-security/dependabot/dependabot-version-updates/configuration-options-for-the-dependabot.yml-file
-
+# Dependabot version updates. Security (CVE) updates are enabled separately
+# in the repository settings (Dependabot alerts + security updates).
+# Docs: https://docs.github.com/code-security/dependabot/working-with-dependabot/dependabot-options-reference
 version: 2
 updates:
-  - package-ecosystem: "" # See documentation for possible values
-    directory: "/" # Location of package manifests
+  - package-ecosystem: "npm"
+    directory: "/" # package.json + package-lock.json
     schedule:
       interval: "weekly"
+      day: "monday"
+    open-pull-requests-limit: 5
+    # Delay brand-new releases so malicious/compromised versions can be
+    # detected and yanked before a PR is opened (supply-chain defence).
+    cooldown:
+      default-days: 3
+      semver-major-days: 7
+    groups:
+      minor-and-patch:
+        update-types:
+          - "minor"
+          - "patch"
+    labels:
+      - "dependencies"
+    commit-message:
+      prefix: "deps"
+  # No .github/workflows yet. When GitHub Actions workflows are added,
+  # add a "github-actions" block here (directory "/") so SHA-pinned
+  # actions also receive update PRs.
